@@ -10,6 +10,7 @@
 #include <proto/intuition.h>
 
 #include "libptr.h"
+#include "screen.h"
 
 using namespace morknet::amigadev;
 
@@ -25,6 +26,8 @@ int main()
 	}
 
 	printf("Starting line blitting showcase...\n");
+
+	DemoScreen screen("Amiga Blitter Line Draw Showcase");
 
 	return EXIT_SUCCESS;
 }
