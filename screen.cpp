@@ -17,13 +17,13 @@ DemoScreen::DemoScreen(const char * title)
 {
 	screen = OpenScreenTags(
 		nullptr,
-		SA_DisplayID, HIRES_KEY,
-		SA_Width,     640,
-		SA_Height,    400,
+		SA_LikeWorkbench, TRUE,
 		SA_Depth,     3,
 		SA_Type,      CUSTOMSCREEN,
 		SA_Title,     (ULONG)title,
-		SA_ShowTitle, FALSE,
+		SA_ShowTitle, TRUE,
+		SA_BlockPen,  1,
+		SA_DetailPen, 7,
 		TAG_DONE
 		);
 
@@ -34,7 +34,7 @@ DemoScreen::DemoScreen(const char * title)
 		for (UBYTE i = 0; i < (1 << depth); ++i)
 		{
 			const UBYTE bitcount = std::popcount(i);
-			const UBYTE color    = bitcount * 4 + 3;
+			const UBYTE color    = 15 - (bitcount * 4 + 3);
 
 			SetRGB4(&screen->ViewPort, i, color, color, color);
 

@@ -6,11 +6,14 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include <unistd.h>
+
 #include <proto/graphics.h>
 #include <proto/intuition.h>
 
 #include "libptr.h"
 #include "screen.h"
+#include "abstractdrawer.h"
 
 using namespace morknet::amigadev;
 
@@ -27,7 +30,10 @@ int main()
 
 	printf("Starting line blitting showcase...\n");
 
-	DemoScreen screen("Amiga Blitter Line Draw Showcase");
+	DemoScreen     screen("Amiga Blitter Line Draw Showcase");
+	AbstractDrawer drawer(screen);
 
+	drawer.draw();
+	sleep(3);
 	return EXIT_SUCCESS;
 }

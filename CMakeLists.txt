@@ -17,7 +17,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 add_executable(${PROJECT_NAME} main.cc
-	screen.h screen.cpp)
+	screen.h screen.cpp
+	abstractdrawer.h abstractdrawer.cpp)
 
 add_custom_target(astyle
 	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}

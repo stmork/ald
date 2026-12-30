@@ -12,7 +12,6 @@
 
 namespace morknet::amigadev
 {
-
 	class DemoScreen
 	{
 		struct Screen * screen = nullptr;
@@ -20,8 +19,12 @@ namespace morknet::amigadev
 	public:
 		explicit DemoScreen(const char * title);
 		~DemoScreen();
-	};
 
+		inline operator struct Screen *() const
+		{
+			return screen;
+		}
+	};
 }
 
 #endif // SCREEN_H
