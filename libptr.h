@@ -26,7 +26,7 @@ namespace morknet::amigadev
 			const char * name,
 			const ULONG  min_version = 0) noexcept : library(base_reference)
 		{
-			library = (T *)OpenLibrary(name, min_version);
+			library = reinterpret_cast<T *>(OpenLibrary(name, min_version));
 
 			if (library == nullptr)
 			{

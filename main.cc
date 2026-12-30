@@ -19,8 +19,13 @@ using namespace morknet::amigadev;
 
 int main()
 {
-	LibraryPointer<struct GfxBase>        gfx(GfxBase, GRAPHICSNAME, 37);
-	LibraryPointer<struct IntuitionBase>  intui(IntuitionBase, "intuition.library", 37);
+	LibraryPointer<struct GfxBase>        gfx(GfxBase, GRAPHICSNAME);
+	LibraryPointer<struct IntuitionBase>  intuition(IntuitionBase, "intuition.library", 39);
+
+	if (!intuition)
+	{
+		return EXIT_FAILURE;
+	}
 
 	if ((GfxBase->ChipRevBits0 & GFXF_HR_AGNUS) == 0)
 	{
@@ -33,7 +38,7 @@ int main()
 	DemoScreen     screen("Amiga Blitter Line Draw Showcase");
 	AbstractDrawer drawer(screen);
 
-	drawer.draw();
+	drawer.draw(screen);
 	sleep(3);
 	return EXIT_SUCCESS;
 }

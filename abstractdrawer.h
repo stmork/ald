@@ -9,22 +9,25 @@
 #define ABSTRACTDRAWER_H
 
 #include <graphics/rastport.h>
+#include <intuition/screens.h>
 
-struct Screen;
+#include "screen.h"
 
 namespace morknet::amigadev
 {
-class AbstractDrawer
-{
-	struct RastPort * rastport = nullptr;
+	class AbstractDrawer
+	{
+		struct RastPort rastport;
+		const unsigned  xmax, ymax, bar_height;
 
-public:
-	AbstractDrawer() = delete;
-	explicit AbstractDrawer(struct RastPort * input);
-	explicit AbstractDrawer(struct Screen * input);
+	public:
+		AbstractDrawer() = delete;
+		explicit AbstractDrawer(Screen * screen);
 
-	void draw();
-};
+		void draw(DemoScreen & screen);
+		void line(struct RastPort * rastport, int x1, int y1, int x2, int y2);
+		void clear(struct RastPort * rastport);
+	};
 }
 
 #endif // ABSTRACTDRAWER_H
