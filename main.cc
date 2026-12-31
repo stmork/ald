@@ -13,7 +13,7 @@
 
 #include "libptr.h"
 #include "screen.h"
-#include "abstractdrawer.h"
+#include "demo.h"
 
 using namespace morknet::amigadev;
 
@@ -37,11 +37,12 @@ int main()
 
 	if (screen)
 	{
-		AbstractDrawer drawer(screen);
+		Demo      demo;
+		GfxDrawer gfx_drawer(screen);
 
 		printf("Starting line blitting showcase...\n");
 
-		drawer.draw(screen);
+		demo.move(screen, gfx_drawer);
 		sleep(3);
 	}
 	return EXIT_SUCCESS;

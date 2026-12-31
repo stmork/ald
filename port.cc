@@ -24,7 +24,7 @@ DemoMsgPort::~DemoMsgPort()
 
 void DemoMsgPort::wait()
 {
-	while(!GetMsg(port))
+	while (!GetMsg(port))
 	{
 		WaitPort(port);
 	}

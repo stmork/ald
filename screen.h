@@ -38,6 +38,16 @@ namespace morknet::amigadev
 			return buffers[buffer_index];
 		}
 
+		inline constexpr unsigned width() const
+		{
+			return screen->Width;
+		}
+
+		inline constexpr unsigned height() const
+		{
+			return screen->Height;
+		}
+
 		void begin();
 		void end();
 		void change();

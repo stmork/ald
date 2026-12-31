@@ -14,12 +14,14 @@ project(Amiga-Blit
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_compile_options(-Wall -Wextra)
+add_compile_options(-Wall -Wextra -Wshadow -m68020-60 -mhard-float)
 
 add_executable(${PROJECT_NAME} main.cc
 	screen.h screen.cc
-	abstractdrawer.h abstractdrawer.cc
-	port.h port.cpp)
+	drawer.h drawer.cc
+	port.h port.cc
+	demo.h demo.cc
+)
 
 add_custom_target(astyle
 	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
