@@ -33,12 +33,16 @@ int main()
 		return EXIT_FAILURE;
 	}
 
-	printf("Starting line blitting showcase...\n");
+	DemoScreen screen("Amiga Blitter Line Draw Showcase");
 
-	DemoScreen     screen("Amiga Blitter Line Draw Showcase");
-	AbstractDrawer drawer(screen);
+	if(screen)
+	{
+		AbstractDrawer drawer(screen);
 
-	drawer.draw(screen);
-	sleep(3);
+		printf("Starting line blitting showcase...\n");
+
+		drawer.draw(screen);
+		sleep(3);
+	}
 	return EXIT_SUCCESS;
 }

@@ -32,6 +32,7 @@ namespace morknet::amigadev
 			return port;
 		}
 
+		void wait();
 	};
 
 
@@ -46,6 +47,8 @@ namespace morknet::amigadev
 	public:
 		explicit DemoScreen(const char * title);
 		~DemoScreen();
+
+		operator bool () const;
 
 		inline operator struct Screen * () const
 		{

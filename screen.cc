@@ -67,6 +67,14 @@ DemoScreen::~DemoScreen()
 	}
 }
 
+DemoScreen::operator bool() const
+{
+	return
+		(screen != nullptr) &&
+		   (buffers[0] != nullptr) &&
+		   (buffers[1] != nullptr);
+}
+
 void DemoScreen::wait(const bool first)
 {
 	if (!first)
@@ -97,5 +105,13 @@ DemoMsgPort::~DemoMsgPort()
 	if (port != nullptr)
 	{
 		DeleteMsgPort(port);
+	}
+}
+
+void DemoMsgPort::wait()
+{
+	while(!GetMsg(port))
+	{
+		WaitPort(port);
 	}
 }
