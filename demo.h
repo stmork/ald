@@ -20,6 +20,7 @@ namespace morknet::amigadev
 		Demo();
 
 		void move(DemoScreen & screen, AbstractDrawer & drawer);
+		void rotate(DemoScreen & screen, AbstractDrawer & drawer);
 	};
 }
 

@@ -43,6 +43,7 @@ int main()
 		printf("Starting line blitting showcase...\n");
 
 		demo.move(screen, gfx_drawer);
+		demo.rotate(screen, gfx_drawer);
 		sleep(3);
 	}
 	return EXIT_SUCCESS;
