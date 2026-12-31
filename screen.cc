@@ -8,7 +8,6 @@
 #include <bit>
 #include <cstdio>
 
-#include <proto/exec.h>
 #include <proto/graphics.h>
 #include <proto/intuition.h>
 
@@ -71,47 +70,22 @@ DemoScreen::operator bool() const
 {
 	return
 		(screen != nullptr) &&
-		   (buffers[0] != nullptr) &&
-		   (buffers[1] != nullptr);
+		(buffers[0] != nullptr) &&
+		(buffers[1] != nullptr);
 }
 
-void DemoScreen::wait(const bool first)
+void DemoScreen::begin()
 {
-	if (!first)
-	{
-		WaitPort(safe_port);
-		GetMsg(safe_port);
-	}
+	safe_port.wait();
 }
 
-void DemoScreen::change(const bool first)
+void DemoScreen::end()
 {
-	if (!first)
-	{
-		WaitPort(display_port);
-		GetMsg(display_port);
-	}
+	display_port.wait();
+}
+
+void DemoScreen::change()
+{
 	ChangeScreenBuffer(screen, buffers[buffer_index]);
 	buffer_index ^= 1;
-}
-
-DemoMsgPort::DemoMsgPort()
-{
-	port = CreateMsgPort();
-}
-
-DemoMsgPort::~DemoMsgPort()
-{
-	if (port != nullptr)
-	{
-		DeleteMsgPort(port);
-	}
-}
-
-void DemoMsgPort::wait()
-{
-	while(!GetMsg(port))
-	{
-		WaitPort(port);
-	}
 }

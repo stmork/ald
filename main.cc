@@ -35,7 +35,7 @@ int main()
 
 	DemoScreen screen("Amiga Blitter Line Draw Showcase");
 
-	if(screen)
+	if (screen)
 	{
 		AbstractDrawer drawer(screen);
 

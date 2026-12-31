@@ -9,33 +9,11 @@
 #define MORKNET_AMIGADEV_SCREEN_H
 
 #include <intuition/screens.h>
-#include <exec/ports.h>
+
+#include "port.h"
 
 namespace morknet::amigadev
 {
-	class DemoMsgPort
-	{
-		struct MsgPort * port = nullptr;
-
-	public:
-
-		DemoMsgPort();
-
-		~DemoMsgPort();
-
-		inline operator bool () const
-		{
-			return port != nullptr;
-		}
-		inline operator struct MsgPort * () const
-		{
-			return port;
-		}
-
-		void wait();
-	};
-
-
 	class DemoScreen
 	{
 		struct Screen    *    screen = nullptr;
@@ -60,8 +38,9 @@ namespace morknet::amigadev
 			return buffers[buffer_index];
 		}
 
-		void wait(const bool first);
-		void change(const bool first);
+		void begin();
+		void end();
+		void change();
 	};
 }
 

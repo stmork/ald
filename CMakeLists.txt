@@ -18,7 +18,8 @@ add_compile_options(-Wall -Wextra)
 
 add_executable(${PROJECT_NAME} main.cc
 	screen.h screen.cc
-	abstractdrawer.h abstractdrawer.cc)
+	abstractdrawer.h abstractdrawer.cc
+	port.h port.cpp)
 
 add_custom_target(astyle
 	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}

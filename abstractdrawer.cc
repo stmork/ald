@@ -21,7 +21,7 @@ AbstractDrawer::AbstractDrawer(struct Screen * screen) :
 
 void AbstractDrawer::draw(DemoScreen & screen)
 {
-	bool first = true;
+	screen.change();
 
 	for (unsigned x = 100; x <= (xmax - 140); x += 2)
 	{
@@ -29,11 +29,12 @@ void AbstractDrawer::draw(DemoScreen & screen)
 
 		rastport.BitMap = buffer->sb_BitMap;
 
-		screen.wait(first);
+		screen.begin();
 		clear(&rastport);
 		line(&rastport, x, 100, x + 40, 400);
-		screen.change(first);
-		first = false;
+		WaitBlit();
+		screen.end();
+		screen.change();
 	}
 }
 
