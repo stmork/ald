@@ -14,7 +14,7 @@ project(Amiga-Blit
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_compile_options(-Wall -Wextra -Wshadow -m68020-60 -mhard-float)
+add_compile_options(-O3 -Wall -Wextra -Wshadow -m68020-60 -mhard-float)
 
 add_executable(${PROJECT_NAME} main.cc
 	screen.h screen.cc
@@ -48,3 +48,5 @@ set_property(
 	APPEND
 	PROPERTY ADDITIONAL_CLEAN_FILES ${CMAKE_SOURCE_DIR}/cppcheck.xml
 )
+
+target_link_options(${PROJECT_NAME} PRIVATE -lm)

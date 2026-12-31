@@ -53,6 +53,7 @@ DemoScreen::DemoScreen(const char * title)
 			buffers[1]->sb_DBufInfo->dbi_DispMessage.mn_ReplyPort = display_port;
 		}
 		buffer_index = 1;
+		change();
 	}
 }
 

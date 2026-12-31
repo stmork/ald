@@ -18,9 +18,7 @@ Demo::Demo()
 
 void Demo::move(DemoScreen & screen, AbstractDrawer & drawer)
 {
-	screen.change();
-
-	for (unsigned x = 100; x <= (screen.width() - 140); x += 2)
+	for (double x = 100; x <= (screen.width() - 140); x += 3.1)
 	{
 		const struct ScreenBuffer * buffer = screen;
 
@@ -37,25 +35,24 @@ void Demo::move(DemoScreen & screen, AbstractDrawer & drawer)
 
 void morknet::amigadev::Demo::rotate(DemoScreen & screen, AbstractDrawer & drawer)
 {
-	screen.change();
-
 	const double x_center = 0.5 * screen.width();
 	const double y_center = 0.5 * screen.height();
-	const double x_radius = x_center - 100;
+	const double x_radius = y_center - 100;
 	const double y_radius = y_center - 100;
 
-	for (unsigned angle = 0; angle < 360; angle += 2)
+	for (double angle = 0; angle <= 360; angle += M_PI)
 	{
 		const struct ScreenBuffer * buffer = screen;
 
 		rastport.BitMap = buffer->sb_BitMap;
 
-		const double x = x_radius * cos(angle * M_PI / 180.0);
-		const double y = y_radius * sin(angle * M_PI / 180.0);
+		const double rad = angle * M_PI / 180.0;
+		const double x   = x_radius * std::cos(rad);
+		const double y   = y_radius * std::sin(rad);
 
 		screen.begin();
 		drawer.clear(&rastport);
-		drawer.line(&rastport, x_center - x, y_center - y , x_center + x, y_center + y);
+		drawer.line(&rastport, x_center - x, y_center - y, x_center + x, y_center + y);
 		WaitBlit();
 		screen.end();
 		screen.change();
