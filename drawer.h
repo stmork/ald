@@ -35,10 +35,11 @@ namespace morknet::amigadev
 		const unsigned  xmax, ymax, bar_height;
 
 	public:
+		GfxDrawer() = delete;
 		explicit GfxDrawer(Screen * screen);
 
 		void clear(RastPort * rastport) override;
-		void line(
+		virtual void line(
 			RastPort  *  rastport,
 			const double x1,
 			const double y1,
@@ -68,21 +69,24 @@ namespace morknet::amigadev
 
 	class BlitterDrawer : public GfxDrawer
 	{
+	protected:
 		static constexpr UWORD MINTERM = ABC | ABNC | NABC | NANBC;
 		static constexpr UWORD CHANNEL = SRCC | SRCA | DEST;
+		static constexpr UBYTE DEPTH   = sizeof(BlitterInfo::blitter) / sizeof(BlitterInfo::blitter[0]);
 
 		BlitterInfo info{};
 
 	public:
+		BlitterDrawer() = delete;
 		explicit BlitterDrawer(Screen * screen);
-		void line(
+
+		virtual void line(
 			RastPort  *  rastport,
 			const double x1,
 			const double y1,
 			const double x2,
 			const double y2) override;
 
-	private:
 		void fill(
 			Blitter  *  blitter,
 			const UWORD x1,
@@ -90,9 +94,47 @@ namespace morknet::amigadev
 			const UWORD x2,
 			const UWORD y2);
 
+	private:
 		static int blit(
 			Custom    *   custom,
 			BlitterInfo * info);
+	};
+
+	class SubPixelDrawer : public BlitterDrawer
+	{
+	public:
+		SubPixelDrawer() = delete;
+		explicit SubPixelDrawer(Screen * screen);
+
+		void line(
+			RastPort  *  rastport,
+			const double x1,
+			const double y1,
+			const double x2,
+			const double y2) override;
+
+	protected:
+		void fill_subpixel(
+			Blitter   *  blitter,
+			const double x1,
+			const double y1,
+			const double x2,
+			const double y2);
+	};
+
+	class AntiAliasDrawer : public SubPixelDrawer
+	{
+	public:
+		AntiAliasDrawer() = delete;
+		explicit AntiAliasDrawer(Screen * screen);
+
+		void line(
+			RastPort  *  rastport,
+			const double x1,
+			const double y1,
+			const double x2,
+			const double y2) override;
+
 	};
 }
 

@@ -38,7 +38,7 @@ DemoScreen::DemoScreen(const char * title)
 
 			SetRGB4(&screen->ViewPort, i, color, color, color);
 
-			printf("%u: %u %u\n", i, bitcount, color);
+			printf("%u: %u 0x%03x\n", i, bitcount, color * 0x111);
 		}
 
 		if (safe_port && display_port)

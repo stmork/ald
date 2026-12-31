@@ -37,9 +37,11 @@ int main()
 
 	if (screen)
 	{
-		Demo          demo;
-		GfxDrawer     gfx_drawer(screen);
-		BlitterDrawer blitter_drawer(screen);
+		Demo            demo;
+		GfxDrawer       gfx_drawer(screen);
+		BlitterDrawer   blitter_drawer(screen);
+		SubPixelDrawer  subpixel_drawer(screen);
+		AntiAliasDrawer aa_drawer(screen);
 
 		printf("Starting line blitting showcase...\n");
 
@@ -48,6 +50,13 @@ int main()
 
 		demo.move(screen,   blitter_drawer);
 		demo.rotate(screen, blitter_drawer);
+
+		demo.move(screen,   subpixel_drawer);
+		demo.rotate(screen, subpixel_drawer);
+
+		demo.move(screen,   aa_drawer);
+		demo.rotate(screen, aa_drawer);
+
 		sleep(3);
 	}
 	return EXIT_SUCCESS;
