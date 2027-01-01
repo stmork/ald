@@ -50,13 +50,16 @@ namespace morknet::amigadev
 	struct Blitter
 	{
 		APTR  BLTAPT;
-		APTR  BLTCDPT;
+		APTR  BLTCPT;
+		APTR  BLTDPT;
 		UWORD BLTAMOD;
 		UWORD BLTBMOD;
-		UWORD BLTCDMOD;
-		UWORD BLITCON0;
-		UWORD BLITCON1;
+		UWORD BLTCMOD;
+		UWORD BLTCON0;
+		UWORD BLTCON1;
 		UWORD BLTSIZE;
+
+		void print() const;
 	};
 
 	struct BlitterInfo
@@ -102,6 +105,10 @@ namespace morknet::amigadev
 
 	class SubPixelDrawer : public BlitterDrawer
 	{
+		static constexpr WORD SUBPIXEL_BITS = 0;
+		static constexpr WORD SUBPIXEL_ONE  = 1 << SUBPIXEL_BITS;
+		static constexpr WORD SUBPIXEL_MASK = SUBPIXEL_ONE - 1;
+
 	public:
 		SubPixelDrawer() = delete;
 		explicit SubPixelDrawer(Screen * screen);
@@ -113,7 +120,6 @@ namespace morknet::amigadev
 			const double x2,
 			const double y2) override;
 
-	protected:
 		void fill_subpixel(
 			Blitter   *  blitter,
 			const double x1,

@@ -45,6 +45,17 @@ int main()
 
 		printf("Starting line blitting showcase...\n");
 
+		Blitter blitter;
+		blitter.BLTCPT  = (APTR)0x10000;
+		blitter.BLTCMOD = screen.width() >> 3;
+		subpixel_drawer.fill_subpixel(&blitter, 100.0, 100.0, 140.0, 500.0);
+		blitter.print();
+
+		blitter.BLTCPT  = (APTR)0x10000;
+		blitter.BLTCMOD = screen.width() >> 3;
+		blitter_drawer.fill(&blitter, 100, 100, 140, 500);
+		blitter.print();
+
 		demo.move(screen,   gfx_drawer);
 		demo.rotate(screen, gfx_drawer);
 
