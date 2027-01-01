@@ -48,7 +48,7 @@ int main()
 		Blitter blitter;
 		blitter.BLTCPT  = (APTR)0x10000;
 		blitter.BLTCMOD = screen.width() >> 3;
-		subpixel_drawer.fill_subpixel(&blitter, 100.0, 100.0, 140.0, 500.0);
+		subpixel_drawer.fill_subpixel(&blitter, 100.5, 100.2, 140.0, 500.0);
 		blitter.print();
 
 		blitter.BLTCPT  = (APTR)0x10000;

@@ -105,7 +105,7 @@ namespace morknet::amigadev
 
 	class SubPixelDrawer : public BlitterDrawer
 	{
-		static constexpr WORD SUBPIXEL_BITS = 0;
+		static constexpr WORD SUBPIXEL_BITS = 4;
 		static constexpr WORD SUBPIXEL_ONE  = 1 << SUBPIXEL_BITS;
 		static constexpr WORD SUBPIXEL_MASK = SUBPIXEL_ONE - 1;
 

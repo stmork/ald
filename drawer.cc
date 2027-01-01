@@ -52,8 +52,13 @@ void GfxDrawer::clear(RastPort * rastport)
 
 BlitterDrawer::BlitterDrawer(Screen * screen) : GfxDrawer(screen)
 {
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+
 	info.blit_node.function = reinterpret_cast<decltype(bltnode::function)>(&BlitterDrawer::blit);
 	info.blit_node.cleanup  = nullptr;
+
+#pragma GCC diagnostic pop
 }
 
 void BlitterDrawer::line(
@@ -88,10 +93,12 @@ void BlitterDrawer::fill(
 
 	if (std::abs(dy) <= std::abs(dx))
 	{
+		// dy is already the minor inc, so dx is the major inc
 		octant |= SUD;
 	}
 	else
 	{
+		// Now, dy is the minor inc, dx is the major inc
 		std::swap(dx, dy);
 	}
 	if (dy < 0)
@@ -166,13 +173,12 @@ void SubPixelDrawer::line(
 	{
 		info.blitter[d].BLTCMOD = rastport->BitMap->BytesPerRow;
 		info.blitter[d].BLTCPT  = rastport->BitMap->Planes[d];
+		info.blitter[d].BLTDPT  = rastport->BitMap->Planes[d];
 
 		fill_subpixel(&info.blitter[d], x1, y1, x2, y2);
 	}
 	QBlit(&info.blit_node);
 }
-
-static UWORD FIRST_PIXEL[128] __chip;
 
 void SubPixelDrawer::fill_subpixel(
 	Blitter   *  blitter,
@@ -189,38 +195,54 @@ void SubPixelDrawer::fill_subpixel(
 	WORD        dx     = x2 - x1;
 	WORD        dy     = y2 - y1;
 	UWORD       octant = 0;
+	WORD        frac_x = x1 & SUBPIXEL_MASK;
+	WORD        frac_y = y1 & SUBPIXEL_MASK;
 
 	if (std::abs(dy) <= std::abs(dx))
 	{
+		// dy is already the minor inc, so dx is the major inc
 		octant |= SUD;
 	}
 	else
 	{
-		std::swap(dx,    dy);
+		// Now, dy is the minor inc, dx is the major inc
+		std::swap(dx,     dy);
+		std::swap(frac_x, frac_y);
 	}
 	if (dy < 0)
 	{
 		octant |= SUL;
-		dy = -dy;
+		dy      = -dy;
+	}
+	else
+	{
+		frac_y  = SUBPIXEL_ONE - frac_y;
 	}
 	if (dx < 0)
 	{
 		octant |= AUL;
-		dx = -dx;
+		dx      = -dx;
+	}
+	else
+	{
+		frac_x  = SUBPIXEL_ONE - frac_x;
 	}
 
 	const UWORD ux     = UWORD(fx1);
 	const ULONG offset = ((ux >> 3) & 0xfffe) + UWORD(fy1) * blitter->BLTCMOD;
+	const LONG  error  =
+		4 * ((frac_x * dy) >> SUBPIXEL_BITS) -
+		2 * ((frac_y * dx) >> SUBPIXEL_BITS);
 
-	blitter->BLTAPT  = (APTR)(SUBPIXEL_ONE * dy - SUBPIXEL_ONE * dx / 2); // Acc
+	blitter->BLTAPT  = (APTR)error;
 	blitter->BLTCPT  = (APTR)((ULONG)blitter->BLTCPT + offset);
-	blitter->BLTDPT  = FIRST_PIXEL;
-	blitter->BLTAMOD = SUBPIXEL_ONE * (dy - dx); // Inc maj min
-	blitter->BLTBMOD = SUBPIXEL_ONE *  dy;       // Inc maj
+	blitter->BLTDPT  = (APTR)((ULONG)blitter->BLTDPT + offset);
+	blitter->BLTAMOD = 4 * (dy - dx); // Inc maj min
+	blitter->BLTBMOD = 4 *  dy;       // Inc maj
 	blitter->BLTCON0 = ((ux & 0xf) << ASHIFTSHIFT) | MINTERM | CHANNEL;
 	blitter->BLTCON1 = octant | LINEMODE;
 
-	if ((2 * dy) < dx)
+	if (error < 0)
 	{
 		blitter->BLTCON1 |= SIGNFLAG;
 	}
@@ -244,11 +266,11 @@ void AntiAliasDrawer::line(
 	const double x2,
 	const double y2)
 {
-	const double dx = x2 - x1;
-	const double dy = y2 - y1;
+	const double dx  = x2 - x1;
+	const double dy  = y2 - y1;
 	const double len = std::sqrt(dx * dx + dy * dy);
-	const double ax = -0.25 * dy / len;
-	const double ay =  0.25 * dx / len;
+	const double ax  = -0.25 * dy / len;
+	const double ay  =  0.25 * dx / len;
 
 	info.index = 0;
 	for (UBYTE d = 0; d < DEPTH; d++)
