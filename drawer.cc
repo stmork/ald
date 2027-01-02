@@ -112,16 +112,17 @@ void BlitterDrawer::fill(
 		dx = -dx;
 	}
 
-	const ULONG offset = ((x1 >> 3) & 0xfffe) + y1 * blitter->BLTCMOD;
+	const ULONG offset    = ((x1 >> 3) & 0xfffe) + y1 * blitter->BLTCMOD;
+	const LONG  error_acc = 4 * dy - 2 * dx;
 
-	blitter->BLTAPT  = (APTR)(4 * dy - 2 * dx); // Acc
+	blitter->BLTAPT  = (APTR)error_acc;
 	blitter->BLTCPT  = (APTR)((ULONG)blitter->BLTCPT + offset);
 	blitter->BLTDPT  = (APTR)((ULONG)blitter->BLTDPT + offset);
 	blitter->BLTAMOD = 4 * (dy - dx); // Inc maj min
 	blitter->BLTBMOD = 4 *  dy;       // Inc maj
 	blitter->BLTCON0 = ((x1 & 0xf) << ASHIFTSHIFT) | MINTERM | CHANNEL;
 	blitter->BLTCON1 = octant | LINEMODE;
-	if ((2 * dy) < dx)
+	if (error_acc < 0)
 	{
 		blitter->BLTCON1 |= SIGNFLAG;
 	}
@@ -187,66 +188,57 @@ void SubPixelDrawer::fill_subpixel(
 	const double fx2,
 	const double fy2)
 {
-	const UWORD x1     = fx1 * SUBPIXEL_ONE;
-	const UWORD y1     = fy1 * SUBPIXEL_ONE;
-	const UWORD x2     = fx2 * SUBPIXEL_ONE;
-	const UWORD y2     = fy2 * SUBPIXEL_ONE;
-
-	WORD        dx     = x2 - x1;
-	WORD        dy     = y2 - y1;
+	const LONG  x1     = std::floor(fx1);
+	const LONG  y1     = std::floor(fy1);
+	double      dx     = fx2 - fx1;
+	double      dy     = fy2 - fy1;
+	double      frac_x = 1.0;
+	double      frac_y = 1.0;
 	UWORD       octant = 0;
-	WORD        frac_x = x1 & SUBPIXEL_MASK;
-	WORD        frac_y = y1 & SUBPIXEL_MASK;
 
 	if (std::abs(dy) <= std::abs(dx))
 	{
 		// dy is already the minor inc, so dx is the major inc
 		octant |= SUD;
+		frac_x = fx1 - x1;
+		frac_y = fy1 - y1;
 	}
 	else
 	{
 		// Now, dy is the minor inc, dx is the major inc
 		std::swap(dx,     dy);
-		std::swap(frac_x, frac_y);
+
+		frac_y = fx1 - x1;
+		frac_x = fy1 - y1;
 	}
 	if (dy < 0)
 	{
 		octant |= SUL;
 		dy      = -dy;
 	}
-	else
-	{
-		frac_y  = SUBPIXEL_ONE - frac_y;
-	}
 	if (dx < 0)
 	{
 		octant |= AUL;
 		dx      = -dx;
 	}
-	else
-	{
-		frac_x  = SUBPIXEL_ONE - frac_x;
-	}
 
-	const UWORD ux     = UWORD(fx1);
-	const ULONG offset = ((ux >> 3) & 0xfffe) + UWORD(fy1) * blitter->BLTCMOD;
-	const LONG  error  =
-		4 * ((frac_x * dy) >> SUBPIXEL_BITS) -
-		2 * ((frac_y * dx) >> SUBPIXEL_BITS);
+	const UWORD ux        = UWORD(fx1);
+	const ULONG offset    = ((ux >> 3) & 0xfffe) + UWORD(fy1) * blitter->BLTCMOD;
+	const LONG  error_acc = 16.0 * dy * frac_x - 8.0 * dx * frac_y;
 
-	blitter->BLTAPT  = (APTR)error;
+	blitter->BLTAPT  = (APTR)error_acc;
 	blitter->BLTCPT  = (APTR)((ULONG)blitter->BLTCPT + offset);
 	blitter->BLTDPT  = (APTR)((ULONG)blitter->BLTDPT + offset);
-	blitter->BLTAMOD = 4 * (dy - dx); // Inc maj min
-	blitter->BLTBMOD = 4 *  dy;       // Inc maj
+	blitter->BLTAMOD = 16.0 * (dy - dx); // Inc maj min
+	blitter->BLTBMOD = 16.0 *  dy;       // Inc maj
 	blitter->BLTCON0 = ((ux & 0xf) << ASHIFTSHIFT) | MINTERM | CHANNEL;
 	blitter->BLTCON1 = octant | LINEMODE;
 
-	if (error < 0)
+	if (error_acc < 0)
 	{
 		blitter->BLTCON1 |= SIGNFLAG;
 	}
-	blitter->BLTSIZE  = ((dx << (6 - SUBPIXEL_BITS)) & 0xffc0) + 66;
+	blitter->BLTSIZE  = (UWORD(dx + 0.5) << 6) + 66;
 }
 
 /*************************************************************************
@@ -286,7 +278,7 @@ void AntiAliasDrawer::line(
 
 void Blitter::print() const
 {
-	printf("%04lx\n", (LONG)BLTAPT);
+	printf("BLTAPT:   0x%04lx\n", (LONG)BLTAPT & 0xffff);
 	printf("BLTAMOD:  0x%04x BLTBMOD:  0x%04x BLTCMOD:  0x%04x\n", BLTAMOD, BLTBMOD, BLTCMOD);
 	printf("BLTCPT:  %6p BLITDPT: %6p\n", BLTCPT, BLTDPT);
 	printf("BLTCON0:  0x%04x BLTCON1:  0x%04x\n", BLTCON0, BLTCON1);
